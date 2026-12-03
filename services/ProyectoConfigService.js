@@ -1,5 +1,6 @@
 import PrebillApiClient from '../core/PrebillApiClient.js';
 import ElegibilidadService, { puedeRol } from './ElegibilidadService.js';
+import { hasMaxDecimals } from '../core/http.js';
 
 // Configuración de un proyecto en ReportesSandbox: datos (PATCH /proyectos/:id), tarifas del
 // proyecto y responsables del proyecto. NO escribe en Books: crear el proyecto en Books y sincronizar
@@ -12,7 +13,7 @@ export class ConfigError extends Error {
 const orgId = value => typeof value === 'string' && /^\d+$/.test(value);
 const localId = value => Number.isInteger(value) && value > 0;
 const idParam = value => typeof value === 'string' && /^\d{1,12}$/.test(value);
-const money = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && Math.round(value * 100) === value * 100;
+const money = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && hasMaxDecimals(value);
 
 export const MONEDAS = ['MXN', 'USD', 'EUR'];
 export const TIPOS_COBRO = ['horas', 'fijo', 'iguala'];

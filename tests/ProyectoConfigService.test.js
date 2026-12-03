@@ -110,3 +110,11 @@ test('agrupación en Prebills: cliente o proyecto', async () => {
     assert.deepEqual(validateProyectoPatch({ prebill_agrupacion: 'proyecto' }), { prebill_agrupacion: 'proyecto' });
     assert.throws(() => validateProyectoPatch({ prebill_agrupacion: 'factura' }), /cliente o proyecto/);
 });
+
+test('honorario y tarifa con 2 decimales no exactos en binario (1.1, 4.90...) se aceptan', () => {
+    for (const v of [1.1, 1.15, 2.2, 0.29, 0.07, 1.12, 4.9, 8.05, 2.03]) {
+        assert.equal(validateProyectoPatch({ honorario_fijo: v }).honorario_fijo, v);
+        assert.equal(validateTarifa({ proyecto_id: 18, moneda: 'MXN', tarifa: v }).tarifa, v);
+    }
+    assert.throws(() => validateTarifa({ proyecto_id: 18, moneda: 'MXN', tarifa: 1.001 }));
+});
