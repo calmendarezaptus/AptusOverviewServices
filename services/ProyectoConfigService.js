@@ -15,7 +15,8 @@ const localId = value => Number.isInteger(value) && value > 0;
 const idParam = value => typeof value === 'string' && /^\d{1,12}$/.test(value);
 const money = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && hasMaxDecimals(value);
 
-export const MONEDAS = ['MXN', 'USD', 'EUR'];
+// Cualquier código ISO de 3 letras (DOP en Ríos Legal): ReportesSandbox decide cuáles tiene el despacho.
+export const esMoneda = value => typeof value === 'string' && /^[A-Z]{3}$/.test(value);
 export const TIPOS_COBRO = ['horas', 'fijo', 'iguala'];
 export const ROLES = ['facturacion', 'cobranza'];
 export const AGRUPACIONES = ['cliente', 'proyecto'];
@@ -30,7 +31,7 @@ export function validateProyectoPatch(body) {
         payload.nombre = body.nombre.trim();
     }
     if (body.moneda !== undefined) {
-        if (!MONEDAS.includes(body.moneda)) throw new ConfigError('moneda debe ser MXN, USD o EUR.');
+        if (!esMoneda(body.moneda)) throw new ConfigError('moneda debe ser un código de 3 letras, como MXN, USD o DOP.');
         payload.moneda = body.moneda;
     }
     if (body.activo !== undefined) {
@@ -63,7 +64,7 @@ export function validateProyectoPatch(body) {
 export function validateTarifa(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new ConfigError('Se requiere un objeto JSON.');
     if (!localId(body.proyecto_id)) throw new ConfigError('proyecto_id debe ser el ID del proyecto en Aptus (entero).');
-    if (!MONEDAS.includes(body.moneda)) throw new ConfigError('moneda debe ser MXN, USD o EUR.');
+    if (!esMoneda(body.moneda)) throw new ConfigError('moneda debe ser un código de 3 letras, como MXN, USD o DOP.');
     if (!money(body.tarifa)) throw new ConfigError('tarifa debe ser un número ≥ 0 con máximo 2 decimales.');
     const payload = { proyecto_id: body.proyecto_id, moneda: body.moneda, tarifa: body.tarifa };
     const hasLawyer = body.abogado_id !== undefined && body.abogado_id !== null;

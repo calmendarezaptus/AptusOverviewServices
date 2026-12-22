@@ -19,7 +19,8 @@ const writes = calls => calls.filter(c => c.method !== 'get');
 test('datos del proyecto: solo campos permitidos, sin cliente ni enlace a Books', () => {
     assert.deepEqual(validateProyectoPatch({ tipo_cobro: 'iguala', honorario_fijo: 25000, activo: true, zoho_tax_id: '', cliente_id: 'x', zoho_project_id: '1', extra: 1 }),
         { tipo_cobro: 'iguala', honorario_fijo: 25000, activo: 1, zoho_tax_id: '' });
-    for (const body of [{}, { moneda: 'COP' }, { tipo_cobro: 'mensual' }, { honorario_fijo: -1 }, { honorario_fijo: 1.234 }, { activo: 1 },
+    assert.deepEqual(validateProyectoPatch({ moneda: 'DOP' }), { moneda: 'DOP' }); // Ríos Legal
+    for (const body of [{}, { moneda: 'cop' }, { tipo_cobro: 'mensual' }, { honorario_fijo: -1 }, { honorario_fijo: 1.234 }, { activo: 1 },
         { tipo_cobro: 'iguala', honorario_fijo: null }, { zoho_tax_id: 'IVA' }, { nombre: '  ' }]) {
         assert.throws(() => validateProyectoPatch(body), undefined, JSON.stringify(body));
     }
@@ -35,7 +36,7 @@ test('PATCH /proyectos/:id con el cuerpo validado', async () => {
 
 test('tarifas: siempre del proyecto; abogado o nivel, no ambos', () => {
     assert.deepEqual(validateTarifa({ proyecto_id: 18, moneda: 'MXN', tarifa: 1000, tipo_id: 13, cliente_id: '1' }), { proyecto_id: 18, moneda: 'MXN', tarifa: 1000, tipo_id: 13 });
-    for (const body of [{ moneda: 'MXN', tarifa: 1 }, { proyecto_id: 18, moneda: 'MXN', tarifa: -5 }, { proyecto_id: 18, moneda: 'XXX', tarifa: 5 },
+    for (const body of [{ moneda: 'MXN', tarifa: 1 }, { proyecto_id: 18, moneda: 'MXN', tarifa: -5 }, { proyecto_id: 18, moneda: 'XX', tarifa: 5 },
         { proyecto_id: 18, moneda: 'MXN', tarifa: 5, abogado_id: 2, tipo_id: 3 }]) {
         assert.throws(() => validateTarifa(body), undefined, JSON.stringify(body));
     }
